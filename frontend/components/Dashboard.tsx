@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { loadPayload, loadSymbol, universeOf } from '@/lib/data';
 import { seriesColors, setupCharts } from '@/lib/chart';
 import type { Asset, Payload, Tab } from '@/lib/types';
@@ -77,15 +77,22 @@ export default function Dashboard() {
     setTimeout(() => document.getElementById('cmp')?.scrollIntoView({ block: 'center' }), 50);
   }, []);
 
-  // เปิดแท็บตาม URL ครั้งแรก (#overview, #s=AAPL ...)
+  // เปิดแท็บตาม URL (#overview, #s=AAPL ...) ตอนโหลด และเมื่อ # ใน URL เปลี่ยน (แก้ลิงก์เอง / กดย้อนกลับ)
   const [booted, setBooted] = useState(false);
+  const openRef = useRef(openDetail);
+  openRef.current = openDetail;
   useEffect(() => {
-    if (!D || booted) return;
+    if (!D) return; // D ถูกตั้งครั้งเดียวตอนโหลด จึงผูก listener ครั้งเดียว
+    const apply = () => {
+      const h = location.hash.slice(1);
+      if (h.startsWith('s=')) openRef.current(decodeURIComponent(h.slice(2)));
+      else if ((TABS as string[]).includes(h)) setTab(h as Tab);
+    };
     setBooted(true);
-    const h = location.hash.slice(1);
-    if (h.startsWith('s=')) openDetail(decodeURIComponent(h.slice(2)));
-    else if ((TABS as string[]).includes(h)) setTab(h as Tab);
-  }, [D, booted, openDetail]);
+    apply();
+    window.addEventListener('hashchange', apply);
+    return () => window.removeEventListener('hashchange', apply);
+  }, [D]);
 
   // เก็บแท็บ/ตัวที่ดูไว้ใน URL เพื่อแชร์ลิงก์ได้
   useEffect(() => {
