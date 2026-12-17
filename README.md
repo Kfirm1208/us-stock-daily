@@ -2,7 +2,7 @@
 
 ## รันบน Cloud (GitHub Actions + GitHub Pages)
 - รันอัตโนมัติ 06:30 น. เวลาไทย วันอังคาร–เสาร์ (`.github/workflows/daily.yml`) หรือกด **Actions → Daily US stock report → Run workflow**
-- แดชบอร์ดอยู่ที่ `https://<ชื่อผู้ใช้>.github.io/<ชื่อ repo>/` · รายงานย้อนหลังถูก commit ไว้ใน `reports/` และ `data/`
+- แดชบอร์ดอยู่ที่ `https://<ชื่อผู้ใช้>.github.io/<ชื่อ repo>/` · รายงานย้อนหลังถูก commit ไว้ใน `reports/` และ `data/` (เก็บย้อนหลัง 90 วัน ปรับได้ที่ `keep_days` ใน `config.json`)
 - ตั้งค่าครั้งแรก: **Settings → Pages → Source = GitHub Actions**
 - (ไม่บังคับ) ให้ Claude สรุปข่าว: **Settings → Secrets and variables → Actions → New secret** ชื่อ `ANTHROPIC_API_KEY`
 

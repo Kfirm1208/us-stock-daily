@@ -53,6 +53,7 @@
   ],
   "ticker_news_for_stocks": true,
   "news_max_age_hours": 36,
+  "keep_days": 90,
   "ai_summary": {
     "enabled": true,
     "model": "claude-opus-5-5"

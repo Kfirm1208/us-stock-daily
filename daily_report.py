@@ -508,6 +508,22 @@ def get_chartjs():
     return p.read_text(encoding="utf-8").replace("</script", "<\\/script")
 
 
+def prune_old(keep_days):
+    """ลบรายงาน/ข้อมูลที่เก่ากว่า keep_days วัน (นับจากวันที่ของข้อมูลล่าสุด)"""
+    cutoff = dt.date.fromisoformat(DATE_STR) - dt.timedelta(days=keep_days)
+    removed = 0
+    for p in list(REPORTS.glob("report_*.html")) + list(DATA.glob("*.json")):
+        try:
+            d = dt.date.fromisoformat(p.stem.replace("report_", ""))
+        except ValueError:
+            continue
+        if d < cutoff:
+            p.unlink()
+            removed += 1
+    if removed:
+        log(f"ลบรายงานเก่ากว่า {keep_days} วัน {removed} ไฟล์")
+
+
 def main():
     global CFG, DATE_STR
     ap = argparse.ArgumentParser()
@@ -567,10 +583,11 @@ def main():
     slim["assets"] = [{k: v for k, v in a.items() if k != "close"} for a in assets]
     (DATA / f"{DATE_STR}.json").write_text(json.dumps(slim, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
 
+    prune_old(CFG.get("keep_days", 90))
     history = sorted((p.stem.replace("report_", "") for p in REPORTS.glob("report_*.html")), reverse=True)
     if DATE_STR not in history:
         history.insert(0, DATE_STR)
-    payload["history"] = history[:60]
+    payload["history"] = history
 
     tpl = (BASE / "template.html").read_text(encoding="utf-8")
     js = json.dumps(payload, ensure_ascii=False, default=str).replace("</", "<\\/")
