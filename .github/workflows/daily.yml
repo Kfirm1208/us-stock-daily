@@ -35,7 +35,7 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # ไม่บังคับ: ถ้าไม่ตั้ง จะใช้สรุปแบบอัตโนมัติ
           TZ: Asia/Bangkok
-        run: python daily_report.py
+        run: python -m stock_report
 
       - name: Save history to repo
         run: |

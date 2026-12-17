@@ -3,3 +3,5 @@ __pycache__/
 run.log
 .env
 reports/s/
+_smoke/
+.pytest_cache/

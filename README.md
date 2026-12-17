@@ -14,25 +14,53 @@ The list lives in `universe.json` (edit it to add or remove symbols). Scores are
 ## Running locally (optional)
 ```
 pip install -r requirements.txt
-python daily_report.py          # builds the report -> reports/index.html
+python -m stock_report          # builds the report -> reports/index.html
 ```
-Options: `--no-ai` (skip the Claude news summary), `--no-news` (skip news)
+Options: `--no-ai` (skip the Claude summary), `--no-news` (skip news), `--no-universe` (watchlist only, much faster),
+`--config FILE` (use another config), `--out DIR` (write reports/ and data/ somewhere else, e.g. for testing).
+`python daily_report.py` still works and does the same thing.
 
-## Files
-| File | Purpose |
+## Project structure
+```
+config.json            settings: watchlist, benchmark, scoring weights/labels, news feeds, AI, history length
+universe.json          every symbol the search box can find
+stock_report/          Python package - one module per job
+  config.py            loads config.json on top of built-in defaults (DEFAULTS lists every setting)
+  prices.py            price history from Yahoo Finance
+  indicators.py        SMA, RSI, MACD, volatility, Sharpe, drawdown, beta ...
+  scoring.py           short- / long-term scores and labels
+  news.py              RSS news: categories, sentiment, impact (keyword lists live here)
+  summary.py           rule-based summary + optional Claude summary
+  site.py              builds the single-file HTML page and the per-symbol search files
+  pipeline.py          runs all the steps in order
+  cli.py               command-line options
+web/                   dashboard front end, inlined into one HTML file at build time
+  index.html           page layout
+  styles.css           colours, layout, mobile rules
+  js/00-core.js ...    one file per part (core, nav, search, overview, compare, detail, news, summary, main),
+                       joined in file-name order
+  vendor/              Chart.js
+tests/                 unit tests (no internet needed): pytest
+.github/workflows/     daily.yml = scheduled build + Pages deploy, tests.yml = tests on every push
+reports/  data/        generated output (reports/s/ is published but not committed)
+```
+
+### Common changes
+| To change | Edit |
 |---|---|
-| `universe.json` | Every symbol the search box can find |
-| `config.json` | Watchlist of stocks / indices / ETFs, RSS news sources, AI settings (add or remove symbols here) |
-| `daily_report.py` | Fetch prices → compute indicators → score → fetch news → summarize → build HTML |
-| `template.html` | Dashboard layout |
-| `reports/dashboard.html` | Latest report · `reports/report_YYYY-MM-DD.html` = past reports |
-| `data/YYYY-MM-DD.json` | Each day's numbers and news (for further analysis) |
-| `.github/workflows/daily.yml` | GitHub Actions schedule and GitHub Pages deployment |
+| Symbols on the main page | `watchlist` in `config.json` |
+| Symbols you can search | `universe.json` |
+| Score weights, label names / thresholds, unscored symbols | `scoring` in `config.json` |
+| News sources, how old news may be, how many to show | `news_feeds`, `news_max_age_hours`, `news_max_items` |
+| News categories or positive / negative words | constants at the top of `stock_report/news.py` |
+| Claude model / effort, or turn AI off | `ai_summary` in `config.json` |
+| A new indicator | `stock_report/indicators.py`, then use it in `scoring.py` and show it in `web/js/05-detail.js` |
+| Page look | `web/styles.css`; a tab's content: its file in `web/js/` |
 
 ## How scores are calculated (0–100)
 **Short term**: price vs SMA20/50 (30) · 1-week / 1-month momentum relative to the other symbols (25) · MACD (20) · RSI (15) · volume (10)
 **Long term**: price vs SMA200 + SMA50/200 (25) · 1-year return / 3-year CAGR (30) · Sharpe + max drawdown (25) · low volatility (10) · distance from 52-week high (10)
-≥70 Attractive · 55–70 Accumulate / watch · 40–55 Neutral · <40 Caution
+≥70 Attractive · 55–70 Accumulate / watch · 40–55 Neutral · <40 Caution (thresholds and the 40/60 short/long mix are set in `config.json`)
 
 ## AI news summary with Claude (optional)
 Run `pip install anthropic`, then sign in to the Claude Console with `ant auth login` (or set `ANTHROPIC_API_KEY`).
