@@ -10,82 +10,170 @@
 <style>
 :root{
   color-scheme: dark;
-  --bg:#111111; --surface-1:#191919; --surface-2:#222222; --border:#2e2e2e;
-  --text-primary:#efefef; --text-secondary:#9c9c9c; --grid:#2a2a2a;
+  --bg:#0f1012; --surface-1:#18191c; --surface-2:#222327; --surface-3:#2b2c31; --border:#2f3136;
+  --text-primary:#f1f1f1; --text-secondary:#a9abb0; --text-muted:#8a8c91; --grid:#2a2b2f;
   --series-1:#338ced; --series-2:#e76624; --series-3:#00a888; --series-4:#d28e05;
   --series-5:#e24d8b; --series-6:#0aac23; --series-7:#9887ef; --series-8:#eb6263;
-  --good:#0aac23; --critical:#dc3c3d; --warning:#fbb315; --serious:#f18a59;
+  --good:#22b83a; --critical:#e5484d; --warning:#fbb315; --serious:#f18a59;
+  --radius:12px; --gap:16px; --pad:24px;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text-primary);font:14px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:16px 24px;border-bottom:1px solid var(--border);background:var(--surface-1);position:sticky;top:0;z-index:5}
-header h1{font-size:18px;margin:0;font-weight:600}
-header .meta{color:var(--text-secondary);font-size:13px}
-nav{display:flex;gap:4px;flex-wrap:wrap}
-nav button{background:none;border:1px solid transparent;color:var(--text-secondary);padding:6px 12px;border-radius:6px;cursor:pointer;font:inherit}
-nav button.on{background:var(--surface-2);border-color:var(--border);color:var(--text-primary)}
-.hist{margin-left:auto}
-select,input{background:var(--surface-2);color:var(--text-primary);border:1px solid var(--border);border-radius:6px;padding:5px 8px;font:inherit}
-main{padding:20px 24px;max-width:1400px;margin:0 auto}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text-primary);font:15px/1.65 "IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--series-1)}
+button,select,input{font:inherit}
+:focus-visible{outline:2px solid var(--series-1);outline-offset:2px}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:10;background:rgba(24,25,28,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.hwrap{max-width:1400px;margin:0 auto;padding:12px var(--pad) 0;display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center}
+header h1{font-size:19px;margin:0;font-weight:600;line-height:1.3}
+header .meta{color:var(--text-secondary);font-size:13px;grid-column:1}
+.hist{grid-column:2;grid-row:1 / span 2}
+nav{grid-column:1 / -1;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:8px calc(-1 * var(--pad)) 0;padding:0 var(--pad)}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;background:none;border:0;border-bottom:3px solid transparent;color:var(--text-secondary);padding:10px 14px;cursor:pointer;font-size:15px;white-space:nowrap}
+nav button:hover{color:var(--text-primary)}
+nav button.on{color:var(--text-primary);border-bottom-color:var(--series-1);font-weight:600}
+select,input{background:var(--surface-2);color:var(--text-primary);border:1px solid var(--border);border-radius:8px;padding:8px 10px;min-height:40px;max-width:100%}
+
+/* ---------- layout ---------- */
+main{padding:var(--pad);max-width:1400px;margin:0 auto}
 section{display:none} section.on{display:block}
-.grid{display:grid;gap:16px}
-.g4{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
-.g2{grid-template-columns:repeat(auto-fit,minmax(480px,1fr))}
-.card{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:16px}
-.card h2{font-size:15px;margin:0 0 4px;font-weight:600}
-.card .sub{color:var(--text-secondary);font-size:12.5px;margin:0 0 12px}
-.big{font-size:22px;font-weight:600}
-.up{color:var(--good)} .down{color:var(--critical)} .muted{color:var(--text-secondary)}
-.chartbox{position:relative;height:340px} .chartbox.tall{height:440px} .chartbox.short{height:170px} .chartbox.spark{height:50px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
-th{color:var(--text-secondary);font-weight:500;cursor:pointer;position:sticky;top:0;background:var(--surface-1)}
+.grid{display:grid;gap:var(--gap)}
+.grid + .grid, .card + .card, .grid + .card, .card + .grid{margin-top:var(--gap)}
+.g4{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;min-width:0}
+.card h2{font-size:17px;margin:0 0 2px;font-weight:600;line-height:1.4}
+.card .sub{color:var(--text-secondary);font-size:13.5px;margin:0 0 14px}
+.sec-title{font-size:13px;letter-spacing:.04em;color:var(--text-muted);margin:4px 0 10px;font-weight:500}
+.big{font-size:26px;font-weight:600;line-height:1.25;margin:2px 0}
+.up{color:var(--good);white-space:nowrap} .down{color:var(--critical);white-space:nowrap}
+.sub2{display:block;font-size:14.5px;font-weight:500;line-height:1.5} .muted{color:var(--text-secondary)}
+.kpi .label{color:var(--text-secondary);font-size:13.5px}
+.kpi .row{font-size:14px}
+
+/* ---------- charts ---------- */
+.chartbox{position:relative;height:340px} .chartbox.tall{height:440px} .chartbox.short{height:180px} .chartbox.spark{height:56px;margin-top:6px}
+
+/* ---------- tables ---------- */
+.tablewrap{overflow:auto;max-height:640px;border-radius:8px;-webkit-overflow-scrolling:touch}
+.tablewrap.free{max-height:none}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+th{color:var(--text-secondary);font-weight:500;font-size:13px;cursor:pointer;position:sticky;top:0;background:var(--surface-2);z-index:1;user-select:none}
+th:hover{color:var(--text-primary)}
+tbody tr:nth-child(even) td{background:#1c1d21}
+tbody tr:hover td{background:var(--surface-3)}
 td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
-.tablewrap{overflow:auto;max-height:620px}
-.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;border:1px solid var(--border);color:var(--text-primary)}
-.pill.l1{border-color:var(--good)} .pill.l2{border-color:var(--series-1)} .pill.l3{border-color:#666} .pill.l4{border-color:var(--critical)}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.chip{border:1px solid var(--border);background:var(--surface-2);color:var(--text-secondary);border-radius:99px;padding:3px 10px;cursor:pointer;font:inherit;font-size:12.5px}
-.chip.on{color:var(--text-primary);border-color:#777}
-.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
-ul.reasons{margin:6px 0 0;padding:0;list-style:none} ul.reasons li{padding:3px 0}
-.news{display:flex;flex-direction:column;gap:10px}
-.nitem{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
-.nitem a{color:var(--text-primary);text-decoration:none;font-weight:500} .nitem a:hover{text-decoration:underline}
-.nmeta{display:flex;flex-wrap:wrap;gap:6px 12px;color:var(--text-secondary);font-size:12px;margin-top:4px}
-.nitem p{margin:6px 0 0;color:var(--text-secondary);font-size:13px}
-.summary h3{font-size:15px;margin:18px 0 6px} .summary ul{margin:0;padding-left:20px} .summary li{margin:4px 0}
-.disc{color:var(--text-secondary);font-size:12px;margin-top:28px;border-top:1px solid var(--border);padding-top:12px}
-.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--text-secondary);font-size:12.5px;margin-bottom:8px}
+#full td:first-child,#full th:first-child{position:sticky;left:0;z-index:2;background:var(--surface-1);box-shadow:1px 0 0 var(--border)}
+#full th:first-child{z-index:3;background:var(--surface-2)}
+#full tbody tr:nth-child(even) td:first-child{background:#1c1d21}
+.sym{color:inherit;text-decoration:none;font-weight:600}
+.sym:hover{text-decoration:underline}
+
+/* ---------- small pieces ---------- */
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12.5px;line-height:1.6;border:1px solid var(--border);color:var(--text-primary);white-space:nowrap}
+.pill.l1{border-color:var(--good);background:rgba(34,184,58,.12)} .pill.l2{border-color:var(--series-1);background:rgba(51,140,237,.12)}
+.pill.l3{border-color:#5d5f64} .pill.l4{border-color:var(--critical);background:rgba(229,72,77,.12)}
+.score{display:inline-flex;align-items:center;gap:8px}
+.bar{display:inline-block;width:56px;height:6px;border-radius:3px;background:var(--surface-3);overflow:hidden;vertical-align:middle}
+.bar i{display:block;height:100%;border-radius:3px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle;flex:0 0 auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{border:1px solid var(--border);background:var(--surface-2);color:var(--text-secondary);border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:13.5px;display:inline-flex;align-items:center}
+.chip:hover{color:var(--text-primary)}
+.chip.on{color:var(--text-primary);border-color:#8a8c91;background:var(--surface-3)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg .chip{border:0;background:none;min-height:32px;border-radius:7px}
+.seg .chip.on{background:var(--surface-3);border:0}
+ul.reasons{margin:4px 0 0;padding:0;list-style:none} ul.reasons li{padding:7px 0;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:baseline}
+ul.reasons li:last-child{border-bottom:0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--text-secondary);font-size:13.5px;margin-bottom:10px}
 .legend span{display:inline-flex;align-items:center}
+
+/* ---------- news ---------- */
+.news{display:flex;flex-direction:column;gap:12px}
+.nitem{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.card .nitem{background:var(--surface-2)}
+.nitem a.t{color:var(--text-primary);text-decoration:none;font-weight:500;font-size:15.5px;line-height:1.5;overflow-wrap:anywhere}
+.nitem a.t:hover{text-decoration:underline}
+.nmeta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;color:var(--text-secondary);font-size:13px;margin-top:8px}
+.nmeta a{color:var(--series-1);text-decoration:none}
+.nitem p{margin:8px 0 0;color:var(--text-secondary);font-size:14px;overflow-wrap:anywhere}
+
+/* ---------- summary ---------- */
+.summary{max-width:860px}
+.summary h3{font-size:16.5px;margin:22px 0 8px;padding-top:14px;border-top:1px solid var(--border)}
+.summary h3:first-of-type{border-top:0;padding-top:0}
+.summary ul{margin:0;padding-left:20px} .summary li{margin:7px 0} .summary p{margin:8px 0}
+.summary a{color:inherit}
+.disc{color:var(--text-muted);font-size:12.5px;margin-top:32px;border-top:1px solid var(--border);padding-top:14px}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  :root{--pad:16px;--gap:12px}
+  .chartbox.tall{height:380px}
+}
+@media (max-width:600px){
+  :root{--pad:12px;--gap:10px}
+  body{font-size:15px}
+  header h1{font-size:17px}
+  header .meta{font-size:12px}
+  .hwrap{padding-top:8px;gap:2px 10px}
+  header .meta{grid-column:1 / -1}
+  .hist{grid-row:1}
+  .hist select{font-size:13px;min-height:32px;padding:3px 6px;max-width:150px}
+  nav{margin-top:4px}
+  .bar{display:none}
+  .pill{font-size:12px;padding:1px 7px}
+  #compare .chartbox.tall{height:400px}
+  .tablewrap.free th,.tablewrap.free td{padding:9px 5px}
+  nav button{padding:10px 12px;font-size:14.5px}
+  .card{padding:14px}
+  .card h2{font-size:16px}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g4 .card{padding:12px}
+  .big{font-size:21px}
+  .chartbox{height:280px} .chartbox.tall{height:340px} .chartbox.short{height:150px}
+  th,td{padding:9px 10px;font-size:13.5px}
+  .toolbar > select,.toolbar > input{flex:1 1 140px}
+  #dsel{flex:1 1 100%}
+  .hide-sm{display:none}
+}
+@media (hover:none){ tbody tr:hover td{background:inherit} }
 </style>
 </head>
 <body>
 <header>
+ <div class="hwrap">
   <h1>สรุปตลาดหุ้นสหรัฐรายวัน</h1>
   <div class="meta" id="meta"></div>
-  <nav id="nav">
+  <div class="hist"><select id="hist" aria-label="รายงานย้อนหลัง"></select></div>
+  <nav id="nav" aria-label="เมนู">
     <button data-t="overview" class="on">ภาพรวม</button>
     <button data-t="compare">วิเคราะห์ & จัดอันดับ</button>
     <button data-t="detail">รายตัว</button>
     <button data-t="news">ข่าวสำคัญทั่วโลก</button>
     <button data-t="summary">สรุปข่าววันนี้</button>
   </nav>
-  <div class="hist"><select id="hist" aria-label="รายงานย้อนหลัง"></select></div>
+ </div>
 </header>
 <main>
 
 <!-- ============ ภาพรวม ============ -->
 <section id="overview" class="on">
+  <div class="sec-title">ดัชนีหลัก</div>
   <div class="grid g4" id="idxcards"></div>
-  <div class="grid g2" style="margin-top:16px">
+  <div class="grid g2">
     <div class="card"><h2>สรุปตลาดวันนี้</h2><p class="sub">สร้างอัตโนมัติจากข้อมูลราคาและข่าว</p><ul class="reasons" id="quick"></ul></div>
     <div class="card"><h2>ขึ้น/ลงแรงสุดวันนี้ (หุ้น & ETF)</h2><p class="sub">% เปลี่ยนแปลง 1 วัน</p><div class="chartbox" id="moversbox"><canvas id="movers"></canvas></div></div>
   </div>
-  <div class="grid g2" style="margin-top:16px">
-    <div class="card"><h2>น่าสนใจระยะสั้น (Top 5)</h2><p class="sub">ถือไม่กี่วัน–ไม่กี่สัปดาห์: แนวโน้ม 20/50 วัน, โมเมนตัม, MACD, RSI, วอลุ่ม</p><table id="topst"></table></div>
-    <div class="card"><h2>น่าสนใจระยะยาว (Top 5)</h2><p class="sub">ถือเป็นปี: SMA200, ผลตอบแทน 1–3 ปี, Sharpe, Drawdown, ความผันผวน</p><table id="toplt"></table></div>
+  <div class="grid g2">
+    <div class="card"><h2>น่าสนใจระยะสั้น (Top 5)</h2><p class="sub">ถือไม่กี่วัน–ไม่กี่สัปดาห์: แนวโน้ม 20/50 วัน, โมเมนตัม, MACD, RSI, วอลุ่ม</p><div class="tablewrap free"><table id="topst"></table></div></div>
+    <div class="card"><h2>น่าสนใจระยะยาว (Top 5)</h2><p class="sub">ถือเป็นปี: SMA200, ผลตอบแทน 1–3 ปี, Sharpe, Drawdown, ความผันผวน</p><div class="tablewrap free"><table id="toplt"></table></div></div>
   </div>
 </section>
 
@@ -105,18 +193,18 @@ ul.reasons{margin:6px 0 0;padding:0;list-style:none} ul.reasons li{padding:3px 0
       <div class="chartbox tall"><canvas id="riskret"></canvas></div>
     </div>
   </div>
-  <div class="grid g2" style="margin-top:16px">
+  <div class="grid g2">
     <div class="card"><h2>อันดับคะแนนระยะสั้น</h2><p class="sub">คะแนน 0–100</p><div class="chartbox tall" id="rankstbox"><canvas id="rankst"></canvas></div></div>
     <div class="card"><h2>อันดับคะแนนระยะยาว</h2><p class="sub">คะแนน 0–100</p><div class="chartbox tall" id="rankltbox"><canvas id="ranklt"></canvas></div></div>
   </div>
-  <div class="card" style="margin-top:16px">
+  <div class="card">
     <h2>เปรียบเทียบผลตอบแทนสะสม</h2>
     <p class="sub">ปรับฐานให้เริ่มที่ 0% ณ ต้นช่วง · เลือกได้สูงสุด 8 ตัว</p>
-    <div class="toolbar" id="ranges"></div>
+    <div class="toolbar"><div class="seg" id="ranges" role="group" aria-label="ช่วงเวลา"></div></div>
     <div class="chips" id="cmpchips"></div>
     <div class="chartbox tall"><canvas id="cmp"></canvas></div>
   </div>
-  <div class="card" style="margin-top:16px">
+  <div class="card">
     <h2>ตารางเปรียบเทียบทั้งหมด</h2><p class="sub">คลิกหัวคอลัมน์เพื่อเรียง</p>
     <div class="toolbar"><input id="tfilter" placeholder="ค้นหาสัญลักษณ์/ชื่อ"><select id="ttype"><option value="">ทุกประเภท</option><option value="stock">หุ้น</option><option value="etf">กองทุน ETF</option><option value="index">ดัชนี</option></select></div>
     <div class="tablewrap"><table id="full"></table></div>
@@ -127,17 +215,17 @@ ul.reasons{margin:6px 0 0;padding:0;list-style:none} ul.reasons li{padding:3px 0
 <section id="detail">
   <div class="toolbar"><select id="dsel"></select><span class="muted" id="dname"></span></div>
   <div class="grid g4" id="dstats"></div>
-  <div class="card" style="margin-top:16px">
+  <div class="card">
     <h2>ราคาและเส้นค่าเฉลี่ย</h2><p class="sub">SMA20 / SMA50 / SMA200</p>
-    <div class="toolbar" id="dranges"></div>
+    <div class="toolbar"><div class="seg" id="dranges" role="group" aria-label="ช่วงเวลา"></div></div>
     <div class="chartbox tall"><canvas id="dprice"></canvas></div>
   </div>
-  <div class="card" style="margin-top:16px"><h2>RSI (14)</h2><p class="sub">เหนือ 70 = ซื้อมากเกินไป · ต่ำกว่า 30 = ขายมากเกินไป</p><div class="chartbox short"><canvas id="drsi"></canvas></div></div>
-  <div class="grid g2" style="margin-top:16px">
+  <div class="card"><h2>RSI (14)</h2><p class="sub">เหนือ 70 = ซื้อมากเกินไป · ต่ำกว่า 30 = ขายมากเกินไป</p><div class="chartbox short"><canvas id="drsi"></canvas></div></div>
+  <div class="grid g2">
     <div class="card"><h2>เหตุผลคะแนนระยะสั้น <span id="dst"></span></h2><ul class="reasons" id="dwhyst"></ul></div>
     <div class="card"><h2>เหตุผลคะแนนระยะยาว <span id="dlt"></span></h2><ul class="reasons" id="dwhylt"></ul></div>
   </div>
-  <div class="card" style="margin-top:16px"><h2>ข่าวที่เกี่ยวข้อง</h2><div class="news" id="dnews"></div></div>
+  <div class="card"><h2>ข่าวที่เกี่ยวข้อง</h2><div class="news" id="dnews"></div></div>
 </section>
 
 <!-- ============ ข่าว ============ -->
@@ -149,7 +237,7 @@ ul.reasons{margin:6px 0 0;padding:0;list-style:none} ul.reasons li{padding:3px 0
     <input id="nq" placeholder="ค้นหาข่าว / ticker">
     <span class="muted" id="ncount"></span>
   </div>
-  <div class="grid g2" style="margin-bottom:16px">
+  <div class="grid g2">
     <div class="card"><h2>จำนวนข่าวตามหมวด</h2><p class="sub">แยกโทนบวก / กลาง / ลบ (ประเมินจากคำในพาดหัว)</p><div class="chartbox"><canvas id="ncats"></canvas></div></div>
     <div class="card"><h2>วิธีอ่านระดับผลกระทบ</h2><ul class="reasons">
       <li><b>สูง</b> – ข่าวนโยบายการเงิน เงินเฟ้อ การจ้างงาน สงคราม/ภาษีการค้า หรือถูกรายงานหลายสำนัก มักกระทบทั้งตลาด</li>
@@ -190,6 +278,17 @@ const esc = s => (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 Chart.defaults.color = css('--text-secondary');
 Chart.defaults.borderColor = css('--grid');
 Chart.defaults.font.family = '"IBM Plex Sans Thai", system-ui, sans-serif';
+const SM = matchMedia('(max-width:600px)').matches;   // จอมือถือ
+Chart.defaults.font.size = SM ? 11 : 12.5;
+Chart.defaults.plugins.tooltip.padding = 10;
+Chart.defaults.plugins.tooltip.titleFont = {size:13}; Chart.defaults.plugins.tooltip.bodyFont = {size:13};
+const LBL = SM ? 10 : 12;                               // ขนาดป้ายชื่อบนกราฟ
+// วันที่บนแกน X แบบสั้น: ช่วงยาวแสดง เดือน/ปี, ช่วงสั้นแสดง วัน/เดือน
+const dateTicks = long => ({maxTicksLimit:SM?5:8, maxRotation:0, autoSkipPadding:12,
+  callback(v){ const d=this.getLabelForValue(v); return long ? `${d.slice(5,7)}/${d.slice(2,4)}` : `${d.slice(8,10)}/${d.slice(5,7)}`; }});
+const isLong = r => !['1M','3M'].includes(r);
+const scoreCell = v => { const c = v>=70?css('--good'):v>=55?css('--series-1'):v>=40?'#8a8c91':css('--critical');
+  return `<span class="score"><b>${v.toFixed(0)}</b><span class="bar"><i style="width:${v}%;background:${c}"></i></span></span>`; };
 Chart.defaults.plugins.legend.display = false;
 Chart.defaults.plugins.tooltip.backgroundColor = '#000d';
 Chart.defaults.maintainAspectRatio = false;
@@ -219,8 +318,8 @@ function sliceIdx(range){
 // ---------- overview
 function renderOverview(){
   const idx = D.assets.filter(a=>a.type==='index');
-  $('#idxcards').innerHTML = idx.map(a=>`<div class="card"><div class="muted">${esc(a.name)} <span style="font-size:11px">${a.sym}</span></div>
-    <div class="big">${num(a.m.price)}</div><div>${chg(a.m.chg1d)} <span class="muted">วันนี้</span> · ${chg(a.m.chg1m,1)} <span class="muted">1 เดือน</span></div>
+  $('#idxcards').innerHTML = idx.map(a=>`<div class="card kpi"><div class="label">${esc(a.name)}</div>
+    <div class="big">${num(a.m.price)}</div><div class="row">${chg(a.m.chg1d)} <span class="muted">วันนี้</span></div><div class="row">${chg(a.m.chg1m,1)} <span class="muted">1 เดือน</span></div>
     <div class="chartbox spark"><canvas id="sp_${a.sym.replace(/\W/g,'')}"></canvas></div></div>`).join('');
   const s = sliceIdx('3M');
   idx.forEach(a=>{
@@ -229,7 +328,7 @@ function renderOverview(){
     mk('sp_'+a.sym.replace(/\W/g,''), {type:'line', data:{labels:D.dates.slice(s), datasets:[{data, borderColor:col, borderWidth:2, pointRadius:0, tension:.2}]},
       options:{scales:{x:{display:false},y:{display:false}}, plugins:{tooltip:{mode:'index',intersect:false, callbacks:{label:c=>num(c.parsed.y)}}}, interaction:{mode:'index',intersect:false}}});
   });
-  $('#quick').innerHTML = D.summary_rule.map(l=>`<li>• ${esc(l)}</li>`).join('');
+  $('#quick').innerHTML = D.summary_rule.map(l=>`<li><span class="muted">•</span><span>${esc(l)}</span></li>`).join('');
   const tr = D.assets.filter(a=>a.type!=='index' && a.m.chg1d!=null).sort((a,b)=>b.m.chg1d-a.m.chg1d);
   const mv = tr.length>12 ? [...tr.slice(0,6), ...tr.slice(-6)] : tr;
   mk('movers', {type:'bar', data:{labels:mv.map(a=>a.sym), datasets:[{data:mv.map(a=>+(a.m.chg1d*100).toFixed(2)),
@@ -237,9 +336,9 @@ function renderOverview(){
     options:{indexAxis:'y', scales:{x:{ticks:{callback:v=>v+'%'}}, y:{grid:{display:false}}},
       plugins:{tooltip:{callbacks:{label:c=>`${by[c.label].name}: ${c.parsed.x>0?'+':''}${c.parsed.x}%`}}}}});
   const top = (k,el)=>{ const L = k==='st'?'st_label':'lt_label';
-    $(el).innerHTML = `<tr><th>สัญลักษณ์</th><th>ชื่อ</th><th>คะแนน</th><th>มุมมอง</th><th>1 เดือน</th><th>1 ปี</th></tr>` +
-      [...scored].filter(a=>a.type!=='index').sort((a,b)=>b[k]-a[k]).slice(0,5).map(a=>`<tr><td><a href="#" data-sym="${a.sym}" style="color:inherit">${a.sym}</a></td><td>${esc(a.name)}</td>
-      <td><b>${a[k].toFixed(0)}</b></td><td><span class="pill ${lblcls(a[L])}">${a[L]}</span></td><td>${chg(a.m.chg1m,1)}</td><td>${chg(a.m.chg1y,1)}</td></tr>`).join(''); };
+    $(el).innerHTML = `<thead><tr><th>สัญลักษณ์</th><th class="hide-sm">ชื่อ</th><th>คะแนน</th><th>มุมมอง</th><th class="hide-sm">1 เดือน</th><th>1 ปี</th></tr></thead><tbody>` +
+      [...scored].filter(a=>a.type!=='index').sort((a,b)=>b[k]-a[k]).slice(0,5).map(a=>`<tr><td><a href="#" class="sym" data-sym="${a.sym}">${a.sym}</a></td><td class="hide-sm">${esc(a.name)}</td>
+      <td>${scoreCell(a[k])}</td><td><span class="pill ${lblcls(a[L])}">${a[L]}</span></td><td class="hide-sm">${chg(a.m.chg1m,1)}</td><td>${chg(a.m.chg1y,1)}</td></tr>`).join('') + '</tbody>'; };
   top('st','#topst'); top('lt','#toplt');
 }
 document.addEventListener('click', e=>{ const s=e.target.closest('[data-sym]'); if(s){ e.preventDefault(); openDetail(s.dataset.sym);} });
@@ -248,17 +347,26 @@ document.addEventListener('click', e=>{ const s=e.target.closest('[data-sym]'); 
 function typeLegend(el){ $(el).innerHTML = Object.values(TYPE).map(t=>`<span><span class="dot" style="background:${t.c}"></span>${t.n}</span>`).join(''); }
 const midLines = { id:'mid', beforeDraw(c, _, o){ if(!o.x) return; const {ctx, chartArea:a, scales:{x,y}} = c; ctx.save(); ctx.strokeStyle='#555'; ctx.setLineDash([4,4]); ctx.lineWidth=1;
   ctx.beginPath(); ctx.moveTo(x.getPixelForValue(o.x),a.top); ctx.lineTo(x.getPixelForValue(o.x),a.bottom); ctx.moveTo(a.left,y.getPixelForValue(o.y)); ctx.lineTo(a.right,y.getPixelForValue(o.y)); ctx.stroke();
-  if(o.labels){ ctx.setLineDash([]); ctx.fillStyle='#777'; ctx.font='12px "IBM Plex Sans Thai"';
+  if(o.labels){ ctx.setLineDash([]); ctx.fillStyle='#8a8c91'; ctx.font=`${LBL}px "IBM Plex Sans Thai"`;
     ctx.textAlign='right'; ctx.fillText('ดีทั้งสั้นและยาว', a.right-6, a.top+14); ctx.fillText('เล่นรอบสั้น', a.right-6, a.bottom-8);
     ctx.textAlign='left'; ctx.fillText('รอจังหวะสะสม', a.left+6, a.top+14); ctx.fillText('ระวัง', a.left+6, a.bottom-8); }
   ctx.restore(); } };
-const pointLabels = { id:'plabels', afterDatasetsDraw(c){ const {ctx}=c; ctx.save(); ctx.fillStyle=css('--text-primary'); ctx.font='11px "IBM Plex Sans Thai"';
-  c.data.datasets.forEach((ds,i)=>c.getDatasetMeta(i).data.forEach((p,j)=>ctx.fillText(ds.data[j].sym, p.x+6, p.y-5))); ctx.restore(); } };
+const pointLabels = { id:'plabels', afterDatasetsDraw(c){ const {ctx}=c; ctx.save(); ctx.fillStyle=css('--text-primary'); ctx.font=`${LBL}px "IBM Plex Sans Thai"`;
+  const pts=[]; c.data.datasets.forEach((ds,i)=>{ if(!c.isDatasetVisible(i)) return; c.getDatasetMeta(i).data.forEach((p,j)=>pts.push({x:p.x,y:p.y,t:ds.data[j].sym})); });
+  const boxes = pts.map(p=>({x1:p.x-5,y1:p.y-5,x2:p.x+5,y2:p.y+5}));          // จุดข้อมูลเองห้ามทับ
+  const hit = b => boxes.some(o=>b.x1<o.x2 && b.x2>o.x1 && b.y1<o.y2 && b.y2>o.y1);
+  const A = c.chartArea, h = LBL+2;
+  pts.forEach(p=>{ const w = ctx.measureText(p.t).width;
+    for(const [dx,dy] of [[6,-4],[6,h+2],[-w-6,-4],[-w-6,h+2]]){            // ขวาบน, ขวาล่าง, ซ้ายบน, ซ้ายล่าง
+      const b={x1:p.x+dx, y1:p.y+dy-h, x2:p.x+dx+w, y2:p.y+dy};
+      if(b.x1<A.left||b.x2>A.right+30||b.y1<A.top-4||b.y2>A.bottom||hit(b)) continue;
+      boxes.push(b); ctx.fillText(p.t, b.x1, b.y2-2); return; } });          // ชนทุกตำแหน่ง = ไม่แสดงป้าย (แตะจุดเพื่อดู)
+  ctx.restore(); } };
 function scatterByType(id, fx, fy, xlab, ylab, extra){
   const ds = Object.entries(TYPE).map(([t,v])=>({label:v.n, data:scored.filter(a=>a.type===t && fx(a)!=null && fy(a)!=null).map(a=>({x:fx(a),y:fy(a),sym:a.sym})),
-    backgroundColor:css(v.c), borderColor:css('--surface-1'), borderWidth:2, pointRadius:6, pointHoverRadius:9, pointHitRadius:10}));
+    backgroundColor:css(v.c), borderColor:css('--surface-1'), borderWidth:2, pointRadius:SM?5:6, pointHoverRadius:9, pointHitRadius:12}));
   return mk(id, {type:'scatter', data:{datasets:ds}, plugins:[midLines, pointLabels],
-    options:{layout:{padding:{right:44,top:8}}, scales:{x:{title:{display:true,text:xlab}, ...(extra.x||{})}, y:{title:{display:true,text:ylab}, ...(extra.y||{})}},
+    options:{layout:{padding:{right:SM?28:44,top:8}}, scales:{x:{title:{display:true,text:xlab}, ...(extra.x||{})}, y:{title:{display:true,text:ylab}, ...(extra.y||{})}},
       plugins:{mid:extra.mid||{}, tooltip:{callbacks:{label:c=>{const a=by[c.raw.sym]; return extra.tip(a);}}}}}});
 }
 const CMP = {sel:['SPY','QQQ','NVDA','AAPL','SCHD'].filter(s=>by[s]), colors:{}, range:'1Y'};
@@ -269,7 +377,7 @@ function renderCompare(){
   scatterByType('riskret', a=>a.m.vol1y==null?null:+(a.m.vol1y*100).toFixed(1), a=>a.m.chg1y==null?null:+(a.m.chg1y*100).toFixed(1), 'ความผันผวนต่อปี (%)', 'ผลตอบแทน 1 ปี (%)',
     {x:{ticks:{callback:v=>v+'%'}}, y:{ticks:{callback:v=>v+'%'}}, mid:{x:null}, tip:a=>`${a.sym}: ผลตอบแทน ${pct(a.m.chg1y,1)} · ผันผวน ${(a.m.vol1y*100).toFixed(1)}% · Sharpe ${num(a.m.sharpe)}`});
   const rank = (id,k,lab)=>{ const arr=[...scored].sort((a,b)=>b[k]-a[k]);
-    document.getElementById(id+'box').style.height = (arr.length*18+40)+'px';
+    document.getElementById(id+'box').style.height = (arr.length*20+40)+'px';
     mk(id,{type:'bar', data:{labels:arr.map(a=>a.sym), datasets:[{data:arr.map(a=>a[k]), backgroundColor:arr.map(a=>css(TYPE[a.type].c)), borderRadius:4, barPercentage:.75}]},
       options:{indexAxis:'y', scales:{x:{min:0,max:100}, y:{grid:{display:false}, ticks:{autoSkip:false, font:{size:11}}}},
         plugins:{tooltip:{callbacks:{label:c=>{const a=arr[c.dataIndex]; return `${a.name} (${TYPE[a.type].n}): ${a[k].toFixed(0)} – ${a[lab]}`;}}}}}}); };
@@ -293,15 +401,15 @@ function drawCmp(){
   const s = sliceIdx(CMP.range); const labels = D.dates.slice(s);
   const ds = CMP.sel.map(sym=>{ const c=by[sym].close.slice(s); const b=c.find(v=>v!=null);
     return {label:sym, data:c.map(v=>v==null?null:+((v/b-1)*100).toFixed(2)), borderColor:CMP.colors[sym], backgroundColor:CMP.colors[sym], borderWidth:2, pointRadius:0, tension:.1}; });
-  const endLabels = {id:'endl', afterDatasetsDraw(c){ const {ctx}=c; ctx.save(); ctx.font='12px "IBM Plex Sans Thai"'; ctx.fillStyle=css('--text-primary');
+  const endLabels = {id:'endl', afterDatasetsDraw(c){ const {ctx}=c; ctx.save(); ctx.font=`${LBL}px "IBM Plex Sans Thai"`; ctx.fillStyle=css('--text-primary');
     const L = c.data.datasets.map((d,i)=>{ const pts=c.getDatasetMeta(i).data; const p=pts[pts.length-1]; const v=d.data[d.data.length-1];
       return p&&v!=null ? {t:`${d.label} ${v>0?'+':''}${v}%`, x:p.x+6, y:p.y+4} : null; }).filter(Boolean).sort((a,b)=>a.y-b.y);
-    for(let i=1;i<L.length;i++) if(L[i].y-L[i-1].y<14) L[i].y=L[i-1].y+14;  // กันป้ายชื่อซ้อนกัน
+    for(let i=1;i<L.length;i++) if(L[i].y-L[i-1].y<LBL+3) L[i].y=L[i-1].y+LBL+3;  // กันป้ายชื่อซ้อนกัน
     L.forEach(l=>ctx.fillText(l.t,l.x,l.y)); ctx.restore(); }};
   mk('cmp', {type:'line', data:{labels, datasets:ds}, plugins:[endLabels],
-    options:{layout:{padding:{right:110}}, interaction:{mode:'index',intersect:false}, plugins:{legend:{display:true, labels:{boxWidth:10,boxHeight:10}},
+    options:{layout:{padding:{right:SM?84:120}}, interaction:{mode:'index',intersect:false}, plugins:{legend:{display:true, labels:{boxWidth:10,boxHeight:10}},
       tooltip:{itemSort:(a,b)=>b.parsed.y-a.parsed.y, callbacks:{label:c=>` ${c.dataset.label}: ${c.parsed.y>0?'+':''}${c.parsed.y}%`}}},
-      scales:{x:{ticks:{maxTicksLimit:8}}, y:{ticks:{callback:v=>v+'%'}}}}});
+      scales:{x:{ticks:dateTicks(isLong(CMP.range))}, y:{ticks:{callback:v=>v+'%'}}}}});
 }
 const COLS = [['sym','สัญลักษณ์'],['name','ชื่อ'],['type','ประเภท'],['price','ราคา'],['chg1d','1 วัน'],['chg1w','1 สัปดาห์'],['chg1m','1 เดือน'],['ytd','YTD'],['chg1y','1 ปี'],['cagr3','เฉลี่ย/ปี 3 ปี'],
   ['rsi','RSI'],['vol1y','ผันผวน'],['maxdd1y','Max DD'],['sharpe','Sharpe'],['beta','Beta'],['st','คะแนนสั้น'],['lt','คะแนนยาว'],['total','รวม']];
@@ -312,13 +420,13 @@ function drawTable(){
   const rows = D.assets.filter(a=>(!t||a.type===t)&&(!q||(a.sym+a.name).toLowerCase().includes(q)))
     .sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK); if(x==null) return 1; if(y==null) return -1; return (x>y?1:x<y?-1:0)*sortD;});
   const P=['chg1d','chg1w','chg1m','ytd','chg1y','cagr3'];
-  $('#full').innerHTML = `<tr>${COLS.map(([k,n])=>`<th data-k="${k}">${n}${k===sortK?(sortD>0?' ↑':' ↓'):''}</th>`).join('')}</tr>` + rows.map(a=>`<tr>`+COLS.map(([k])=>{
+  $('#full').innerHTML = `<thead><tr>${COLS.map(([k,n])=>`<th data-k="${k}">${n}${k===sortK?(sortD>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead><tbody>` + rows.map(a=>`<tr>`+COLS.map(([k])=>{
     const v=val(a,k);
-    if(k==='sym') return `<td><a href="#" data-sym="${a.sym}" style="color:inherit"><span class="dot" style="background:${TYPE[a.type].c}"></span>${a.sym}</a></td>`;
+    if(k==='sym') return `<td><a href="#" class="sym" data-sym="${a.sym}"><span class="dot" style="background:${TYPE[a.type].c}"></span>${a.sym}</a></td>`;
     if(k==='name') return `<td>${esc(a.name)}</td>`; if(k==='type') return `<td>${TYPE[a.type].n}</td>`;
     if(P.includes(k)) return `<td>${chg(v,1)}</td>`; if(k==='vol1y'||k==='maxdd1y') return `<td>${pct(v,1)}</td>`;
-    if(k==='rsi') return `<td>${num(v,0)}</td>`; if(['st','lt','total'].includes(k)) return `<td>${v==null?'–':`<b>${v.toFixed(0)}</b>`}</td>`;
-    return `<td>${num(v)}</td>`; }).join('')+`</tr>`).join('');
+    if(k==='rsi') return `<td>${num(v,0)}</td>`; if(['st','lt','total'].includes(k)) return `<td>${v==null?'–':scoreCell(v)}</td>`;
+    return `<td>${num(v)}</td>`; }).join('')+`</tr>`).join('') + '</tbody>';
   document.querySelectorAll('#full th').forEach(th=>th.onclick=()=>{ const k=th.dataset.k; sortD = k===sortK?-sortD:-1; sortK=k; drawTable(); });
 }
 
@@ -333,25 +441,25 @@ function renderDetail(){
   $('#dranges').onclick = e=>{ if(e.target.dataset.r){ DET.range=e.target.dataset.r; renderDetail(); } };
   const a = by[DET.sym], m = a.m;
   $('#dname').textContent = `${a.name} · ${TYPE[a.type].n}`;
-  const stat = (k,v)=>`<div class="card"><div class="muted">${k}</div><div class="big">${v}</div></div>`;
-  $('#dstats').innerHTML = stat('ราคาล่าสุด', num(m.price)) + stat('1 วัน / 1 เดือน', `${chg(m.chg1d)} <span style="font-size:15px">${chg(m.chg1m,1)}</span>`) +
-    stat('1 ปี / เฉลี่ย 3 ปี', `${chg(m.chg1y,1)} <span style="font-size:15px">${chg(m.cagr3,1)}</span>`) +
-    stat('ห่างจุดสูงสุด 52 สัปดาห์', pct(m.dist_high,1)) + stat('RSI / Beta', `${num(m.rsi,0)} <span class="muted" style="font-size:15px">β ${num(m.beta)}</span>`) +
-    stat('ผันผวน / Max DD 1 ปี', `${pct(m.vol1y,0)} <span class="muted" style="font-size:15px">${pct(m.maxdd1y,0)}</span>`) +
-    (a.st!=null ? stat('คะแนน สั้น / ยาว', `${a.st.toFixed(0)} / ${a.lt.toFixed(0)}`) + stat('มุมมอง', `<span style="font-size:15px">สั้น: <span class="pill ${lblcls(a.st_label)}">${a.st_label}</span><br>ยาว: <span class="pill ${lblcls(a.lt_label)}">${a.lt_label}</span></span>`) : '');
+  const stat = (k,v)=>`<div class="card kpi"><div class="label">${k}</div><div class="big">${v}</div></div>`;
+  $('#dstats').innerHTML = stat('ราคาล่าสุด', num(m.price)) + stat('1 วัน / 1 เดือน', `${chg(m.chg1d)} <span class="sub2">${chg(m.chg1m,1)}</span>`) +
+    stat('1 ปี / เฉลี่ย 3 ปี', `${chg(m.chg1y,1)} <span class="sub2">${chg(m.cagr3,1)}</span>`) +
+    stat('ห่างจุดสูงสุด 52 สัปดาห์', pct(m.dist_high,1)) + stat('RSI / Beta', `${num(m.rsi,0)} <span class="sub2 muted">β ${num(m.beta)}</span>`) +
+    stat('ผันผวน / Max DD 1 ปี', `${pct(m.vol1y,0)} <span class="sub2 muted">${pct(m.maxdd1y,0)}</span>`) +
+    (a.st!=null ? stat('คะแนน สั้น / ยาว', `${a.st.toFixed(0)} / ${a.lt.toFixed(0)}`) + stat('มุมมอง', `<span class="sub2">สั้น: <span class="pill ${lblcls(a.st_label)}">${a.st_label}</span><br>ยาว: <span class="pill ${lblcls(a.lt_label)}">${a.lt_label}</span></span>`) : '');
   // price + SMAs computed in browser from full series
   const full = a.close; const sma = n => full.map((_,i)=>{ if(i<n-1) return null; let s=0,c=0; for(let j=i-n+1;j<=i;j++){ if(full[j]!=null){s+=full[j];c++;} } return c===n?+(s/n).toFixed(2):null; });
   const s = sliceIdx(DET.range), L = D.dates.slice(s);
   const line = (lab,data,col,w=2,dash)=>({label:lab,data:data.slice(s),borderColor:col,backgroundColor:col,borderWidth:w,pointRadius:0,borderDash:dash,tension:.1});
   mk('dprice',{type:'line', data:{labels:L, datasets:[line('ราคา',full,css('--text-primary'),2), line('SMA20',sma(20),css('--series-1'),1.5), line('SMA50',sma(50),css('--series-2'),1.5), line('SMA200',sma(200),css('--series-7'),1.5,[5,4])]},
-    options:{interaction:{mode:'index',intersect:false}, plugins:{legend:{display:true,labels:{boxWidth:10,boxHeight:10}}}, scales:{x:{ticks:{maxTicksLimit:8}}}}});
+    options:{interaction:{mode:'index',intersect:false}, plugins:{legend:{display:true,labels:{boxWidth:10,boxHeight:10}}}, scales:{x:{ticks:dateTicks(isLong(DET.range))}}}});
   // RSI
   const r=[]; let ag=0, al=0;
   for(let i=0;i<full.length;i++){ if(i===0||full[i]==null||full[i-1]==null){ r.push(null); continue; } const d=full[i]-full[i-1], g=Math.max(d,0), l=Math.max(-d,0);
     ag = ag*(13/14)+g/14; al = al*(13/14)+l/14; r.push(i<28?null:+(100-100/(1+ag/(al||1e-9))).toFixed(1)); }
   const band = {id:'band', beforeDraw(c){ const {ctx,chartArea:a,scales:{y}}=c; ctx.save(); ctx.fillStyle='#ffffff0a'; ctx.fillRect(a.left,y.getPixelForValue(70),a.right-a.left,y.getPixelForValue(30)-y.getPixelForValue(70)); ctx.restore(); }};
   mk('drsi',{type:'line', data:{labels:L, datasets:[line('RSI',r,css('--series-3'))]}, plugins:[band],
-    options:{interaction:{mode:'index',intersect:false}, scales:{y:{min:0,max:100,ticks:{stepSize:30, callback:v=>[30,70].includes(v)||v===0||v===100?v:''}}, x:{ticks:{maxTicksLimit:8}}}}});
+    options:{interaction:{mode:'index',intersect:false}, scales:{y:{min:0,max:100,ticks:{stepSize:30, callback:v=>[30,70].includes(v)||v===0||v===100?v:''}}, x:{ticks:dateTicks(isLong(DET.range))}}}});
   const why = arr => (arr||[]).map(([s,t])=>`<li><span class="${s==='+'?'up':s==='-'?'down':'muted'}">${s==='+'?'▲':s==='-'?'▼':'•'}</span> ${esc(t)}</li>`).join('') || '<li class="muted">—</li>';
   $('#dwhyst').innerHTML = a.st!=null?why(a.why_st):'<li class="muted">ไม่ได้ให้คะแนน (ใช้เป็นมาตรวัดความกลัวของตลาด)</li>';
   $('#dwhylt').innerHTML = a.lt!=null?why(a.why_lt):'';
@@ -365,7 +473,7 @@ function renderDetail(){
 const sentTag = s => s==='บวก'?'<span class="up">▲ บวก</span>':s==='ลบ'?'<span class="down">▼ ลบ</span>':'<span class="muted">• กลาง</span>';
 const impTag = l => `<span class="pill ${l==='สูง'?'l4':l==='กลาง'?'l2':'l3'}">ผลกระทบ${l}</span>`;
 function ago(iso){ if(!iso) return ''; const h=(Date.now()-new Date(iso))/36e5; return h<1?`${Math.max(1,Math.round(h*60))} นาทีก่อน`:h<24?`${Math.round(h)} ชม.ก่อน`:`${Math.round(h/24)} วันก่อน`; }
-function newsItem(n){ return `<div class="nitem"><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a>
+function newsItem(n){ return `<div class="nitem"><a class="t" href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a>
   <div class="nmeta">${impTag(n.impact_label)} ${sentTag(n.sent)} <span>${n.cats.map(c=>D.cats[c]||c).join(' · ')}</span>${n.tickers.length?`<span>เกี่ยวกับ: ${n.tickers.map(t=>`<a href="#" data-sym="${t}" style="color:var(--series-1);font-weight:400">${t}</a>`).join(', ')}</span>`:''}<span>${esc(n.source)}</span><span>${ago(n.date)}</span></div>
   ${n.desc&&n.desc!==n.title?`<p>${esc(n.desc)}</p>`:''}</div>`; }
 function renderNews(){
