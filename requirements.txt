@@ -1,0 +1,4 @@
+pandas
+numpy
+yfinance
+anthropic  # ไม่บังคับ: ใช้เฉพาะเมื่อต้องการให้ Claude สรุปข่าวเป็นภาษาไทย

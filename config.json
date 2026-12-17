@@ -1,0 +1,60 @@
+{
+  "benchmark": "SPY",
+  "risk_free_rate": 0.04,
+  "watchlist": {
+    "index": {
+      "^GSPC": "S&P 500",
+      "^IXIC": "Nasdaq Composite",
+      "^DJI": "Dow Jones",
+      "^RUT": "Russell 2000",
+      "^VIX": "VIX (ดัชนีความกลัว)"
+    },
+    "stock": {
+      "AAPL": "Apple",
+      "MSFT": "Microsoft",
+      "NVDA": "Nvidia",
+      "GOOGL": "Alphabet",
+      "AMZN": "Amazon",
+      "META": "Meta Platforms",
+      "TSLA": "Tesla",
+      "AVGO": "Broadcom",
+      "BRK-B": "Berkshire Hathaway",
+      "JPM": "JPMorgan Chase",
+      "V": "Visa",
+      "LLY": "Eli Lilly",
+      "UNH": "UnitedHealth",
+      "XOM": "Exxon Mobil",
+      "COST": "Costco"
+    },
+    "etf": {
+      "SPY": "SPDR S&P 500",
+      "VOO": "Vanguard S&P 500",
+      "QQQ": "Invesco Nasdaq 100",
+      "VTI": "Vanguard Total Market",
+      "SCHD": "Schwab US Dividend",
+      "SOXX": "iShares Semiconductor",
+      "XLE": "Energy Select Sector",
+      "VNQ": "Vanguard Real Estate",
+      "ARKK": "ARK Innovation",
+      "TLT": "iShares 20+Y Treasury",
+      "GLD": "SPDR Gold"
+    }
+  },
+  "news_feeds": [
+    {"name": "Google News: Wall Street", "url": "https://news.google.com/rss/search?q=wall+street+stocks+when:1d&hl=en-US&gl=US&ceid=US:en"},
+    {"name": "CNBC Top News", "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114"},
+    {"name": "CNBC World", "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100727362"},
+    {"name": "CNBC Economy", "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258"},
+    {"name": "MarketWatch", "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories"},
+    {"name": "BBC Business", "url": "https://feeds.bbci.co.uk/news/business/rss.xml"},
+    {"name": "Google News: Markets", "url": "https://news.google.com/rss/search?q=stock+market+when:1d&hl=en-US&gl=US&ceid=US:en"},
+    {"name": "Google News: Fed", "url": "https://news.google.com/rss/search?q=federal+reserve+OR+inflation+when:1d&hl=en-US&gl=US&ceid=US:en"},
+    {"name": "Google News: Geopolitics", "url": "https://news.google.com/rss/search?q=tariffs+OR+sanctions+OR+war+OR+oil+prices+when:1d&hl=en-US&gl=US&ceid=US:en"}
+  ],
+  "ticker_news_for_stocks": true,
+  "news_max_age_hours": 36,
+  "ai_summary": {
+    "enabled": true,
+    "model": "claude-opus-5-5"
+  }
+}

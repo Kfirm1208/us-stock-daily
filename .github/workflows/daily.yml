@@ -1,0 +1,53 @@
+name: Daily US stock report
+
+on:
+  schedule:
+    # 23:30 UTC จันทร์–ศุกร์ = 06:30 เวลาไทย อังคาร–เสาร์ (หลังตลาดสหรัฐปิด)
+    - cron: "30 23 * * 1-5"
+  workflow_dispatch: {}   # กดรันเองได้จากแท็บ Actions
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily-report
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Build report
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # ไม่บังคับ: ถ้าไม่ตั้ง จะใช้สรุปแบบอัตโนมัติ
+          TZ: Asia/Bangkok
+        run: python daily_report.py
+
+      - name: Save history to repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add reports data
+          git commit -m "Daily report $(date +%F)" || echo "nothing to commit"
+          git push
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: reports
+      - id: deploy
+        uses: actions/deploy-pages@v4
