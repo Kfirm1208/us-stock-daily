@@ -10,7 +10,8 @@ def rsi(close, n=14):
     up = d.clip(lower=0).ewm(alpha=1 / n, adjust=False).mean()
     dn = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False).mean()
     rs = up / dn.replace(0, np.nan)
-    return 100 - 100 / (1 + rs)
+    out = 100 - 100 / (1 + rs)
+    return out.mask((dn == 0) & (up > 0), 100.0)  # ไม่มีวันลงเลย = RSI 100
 
 
 def ret_n(c, n):
