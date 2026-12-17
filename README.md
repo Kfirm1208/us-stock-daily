@@ -6,6 +6,11 @@
 - First-time setup: **Settings → Pages → Source = GitHub Actions**
 - (Optional) AI news summary by Claude: **Settings → Secrets and variables → Actions → New repository secret** named `ANTHROPIC_API_KEY`
 
+## Search
+The search box at the top of the dashboard finds any of ~635 symbols: S&P 500 stocks, popular ETFs, major world indices, and gold / oil / crypto / USD-THB. Type a symbol or a name (`AAPL`, `nasdaq`, `ทองคำ`), then use ↑↓ and Enter, or press `/` to jump to the box. Each symbol opens with its chart, indicators, short- and long-term scores, and can be added to the comparison chart. Links such as `.../#s=AAPL` open that symbol directly.
+
+The list lives in `universe.json` (edit it to add or remove symbols). Scores are percentile-based across the whole list. Per-symbol data is written to `reports/s/` on each run and published to Pages, but not committed.
+
 ## Running locally (optional)
 ```
 pip install -r requirements.txt
@@ -16,6 +21,7 @@ Options: `--no-ai` (skip the Claude news summary), `--no-news` (skip news)
 ## Files
 | File | Purpose |
 |---|---|
+| `universe.json` | Every symbol the search box can find |
 | `config.json` | Watchlist of stocks / indices / ETFs, RSS news sources, AI settings (add or remove symbols here) |
 | `daily_report.py` | Fetch prices → compute indicators → score → fetch news → summarize → build HTML |
 | `template.html` | Dashboard layout |

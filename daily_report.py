@@ -60,7 +60,7 @@ def fetch_yahoo_chart(sym, rng="5y"):
     return df[~df.index.duplicated(keep="last")].dropna(subset=["Close"])
 
 
-def fetch_prices(symbols):
+def fetch_prices(symbols, fallback=None):
     out = {}
     try:
         import yfinance as yf
@@ -77,7 +77,10 @@ def fetch_prices(symbols):
                 pass
     except Exception as e:
         log(f"yfinance ใช้ไม่ได้ ({e}) -> ใช้ Yahoo chart API แทน")
-    missing = [s for s in symbols if s not in out]
+    missing = [s for s in symbols if s not in out and (fallback is None or s in fallback)]
+    skipped = [s for s in symbols if s not in out and s not in missing]
+    if skipped:
+        log(f"  ข้าม {len(skipped)} ตัวที่ไม่มีข้อมูล: {', '.join(skipped[:15])}{' ...' if len(skipped) > 15 else ''}")
     if missing:
         log(f"ดึงตรงจาก Yahoo chart API: {', '.join(missing)}")
         for s in missing:
@@ -166,8 +169,11 @@ def pct_rank(values, higher_better=True):
     return [0.5 if pd.isna(x) else float(x) for x in rk]
 
 
+NOSCORE = {"^VIX", "^TNX", "DX-Y.NYB", "THB=X"}  # ตัววัดความกลัว/อัตราผลตอบแทน/ค่าเงิน ไม่ให้คะแนนลงทุน
+
+
 def score_assets(assets):
-    sc = [a for a in assets if a["sym"] != "^VIX"]
+    sc = [a for a in assets if a["sym"] not in NOSCORE]
     M = [a["m"] for a in sc]
     rk = {
         "1m": pct_rank([m["chg1m"] for m in M]),
@@ -409,7 +415,7 @@ def fmt_pct(x):
     return "n/a" if x is None else f"{x*100:+.2f}%"
 
 
-def rule_summary(assets, news):
+def rule_summary(assets, news, everything=()):
     by = {a["sym"]: a for a in assets}
     lines = []
     idx = [s for s in ("^GSPC", "^IXIC", "^DJI", "^RUT") if s in by]
@@ -430,6 +436,10 @@ def rule_summary(assets, news):
             f"{a['sym']} ({a['st']:.0f})" for a in sorted(scored, key=lambda a: -a["st"])[:3]))
         lines.append("คะแนนระยะยาวสูงสุด: " + ", ".join(
             f"{a['sym']} ({a['lt']:.0f})" for a in sorted(scored, key=lambda a: -a["lt"])[:3]))
+    wide = [a for a in everything if "st" in a and a["type"] in ("stock", "etf")]
+    if len(wide) > len(scored):
+        lines.append("คะแนนรวมสูงสุดทั้งตลาด (S&P 500 + ETF): " + ", ".join(
+            f"{a['sym']} ({a['total']:.0f})" for a in sorted(wide, key=lambda a: -a["total"])[:5]))
     if news:
         cnt = {}
         for n in news:
@@ -508,6 +518,28 @@ def get_chartjs():
     return p.read_text(encoding="utf-8").replace("</script", "<\\/script")
 
 
+def sym_file(sym):
+    return re.sub(r"[^A-Za-z0-9.-]", "_", sym) + ".json"
+
+
+def write_symbol_files(everything, watch):
+    """เขียนไฟล์ reports/s/<SYM>.json ให้หน้าเว็บโหลดเมื่อค้นหา และคืนดัชนีสำหรับช่องค้นหา"""
+    out = REPORTS / "s"
+    if out.exists():
+        for p in out.glob("*.json"):
+            p.unlink()
+    out.mkdir(exist_ok=True)
+    index = []
+    for a in everything:
+        (out / sym_file(a["sym"])).write_text(json.dumps(a, ensure_ascii=False, separators=(",", ":"), default=str),
+                                              encoding="utf-8")
+        m = a["m"]
+        index.append([a["sym"], a["name"], a["type"], round(m["price"], 4), m["chg1d"] and round(m["chg1d"], 5),
+                      a.get("st"), a.get("lt"), sym_file(a["sym"]), int(a["sym"] in watch)])
+    log(f"เขียนไฟล์ค้นหา {len(index)} ตัว -> {out}")
+    return index
+
+
 def prune_old(keep_days):
     """ลบรายงาน/ข้อมูลที่เก่ากว่า keep_days วัน (นับจากวันที่ของข้อมูลล่าสุด)"""
     cutoff = dt.date.fromisoformat(DATE_STR) - dt.timedelta(days=keep_days)
@@ -539,7 +571,14 @@ def main():
     for t, d in wl.items():
         for s, n in d.items():
             names[s], types[s] = n, t
-    prices = fetch_prices(list(names))
+    watch = list(names)
+    # รายชื่อที่ค้นหาได้บนเว็บ (S&P 500 + ETF + ดัชนีโลก + สินค้าโภคภัณฑ์/คริปโต)
+    uni_path = BASE / "universe.json"
+    if uni_path.exists():
+        for t, d in json.loads(uni_path.read_text(encoding="utf-8")).items():
+            for s, n in d.items():
+                names.setdefault(s, n); types.setdefault(s, t)
+    prices = fetch_prices(list(names), fallback=set(watch))
     if not prices:
         log("ดึงข้อมูลราคาไม่ได้เลย - ตรวจสอบอินเทอร์เน็ต")
         sys.exit(1)
@@ -550,17 +589,24 @@ def main():
     last_date = cal[-1]
     DATE_STR = f"{last_date:%Y-%m-%d}"
 
-    assets = []
+    everything = []
     for s, df in prices.items():
-        m = compute_metrics(df, bench_ret)
+        try:
+            m = compute_metrics(df, bench_ret)
+        except Exception as e:  # ข้อมูลสั้นเกินไป ฯลฯ
+            log(f"  ! คำนวณ {s} ไม่ได้: {e}")
+            continue
         c = df["Close"].reindex(cal).ffill()
-        assets.append(dict(sym=s, name=names[s], type=types[s], m=m,
-                           close=[None if pd.isna(x) else round(float(x), 2) for x in c]))
-    score_assets(assets)
-    log(f"วิเคราะห์ {len(assets)} ตัว ข้อมูลถึงวันที่ {DATE_STR}")
+        everything.append(dict(sym=s, name=names[s], type=types[s], m=m,
+                               close=[None if pd.isna(x) else round(float(x), 4 if x < 10 else 2) for x in c]))
+    score_assets(everything)  # คะแนนจัดอันดับเทียบกับทุกตัวในจักรวาล
+    by_sym = {a["sym"]: a for a in everything}
+    assets = [by_sym[s] for s in watch if s in by_sym]
+    log(f"วิเคราะห์ {len(everything)} ตัว (รายการหลัก {len(assets)} ตัว) ข้อมูลถึงวันที่ {DATE_STR}")
+    universe = write_symbol_files(everything, set(watch))
 
     news, news_errs = ([], []) if args.no_news else get_news(names)
-    summary_rule = rule_summary(assets, news)
+    summary_rule = rule_summary(assets, news, everything)
     summary_ai, ai_note = (None, "ปิดด้วย --no-ai") if args.no_ai else ai_summary(assets, news)
     if summary_ai:
         log("สรุปข่าวด้วย Claude สำเร็จ")
@@ -571,6 +617,7 @@ def main():
         date=DATE_STR, generated=f"{dt.datetime.now():%Y-%m-%d %H:%M}",
         dates=[f"{d:%Y-%m-%d}" for d in cal],
         assets=assets,
+        universe=universe,
         news=[dict(title=n["title"], link=n["link"], desc=n["desc"], source=", ".join(sorted(n["sources"]))[:80],
                    date=n["date"].isoformat() if n["date"] else None, cats=n["cats"], sent=n["sent"],
                    impact=n["impact"], impact_label=n["impact_label"], tickers=sorted(n["tickers"]))
@@ -579,7 +626,7 @@ def main():
         summary_rule=summary_rule, summary_ai=summary_ai, ai_note=ai_note, news_errors=news_errs,
     )
     # เก็บสรุปรายวัน (ไม่รวมกราฟราคา) ไว้ดูย้อนหลัง
-    slim = {k: v for k, v in payload.items() if k not in ("dates",)}
+    slim = {k: v for k, v in payload.items() if k not in ("dates", "universe")}
     slim["assets"] = [{k: v for k, v in a.items() if k != "close"} for a in assets]
     (DATA / f"{DATE_STR}.json").write_text(json.dumps(slim, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
 
