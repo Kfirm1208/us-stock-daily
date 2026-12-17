@@ -2,7 +2,7 @@ name: Tests
 
 on:
   push:
-    paths-ignore: ["reports/**", "data/**", "**.md"]
+    paths-ignore: ["data/**", "**.md"]
   pull_request:
   workflow_dispatch: {}
 
@@ -20,19 +20,39 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt -r requirements-dev.txt
 
-      - name: Unit tests (ไม่ใช้อินเทอร์เน็ต)
+      - name: Python unit tests (ไม่ใช้อินเทอร์เน็ต)
         run: pytest -q
 
-      - name: Smoke test - สร้างรายงานจริงเฉพาะ watchlist (ไม่ deploy)
+      - name: สร้างข้อมูลจริงเฉพาะ watchlist (ไม่ deploy)
         run: |
-          python -m stock_report --no-ai --no-universe --out _smoke
-          test -s _smoke/reports/index.html
-          ls _smoke/reports/s | wc -l
-          python - <<'PY'
-          import json, re
-          page = open("_smoke/reports/index.html", encoding="utf-8").read()
-          d = json.loads(re.search(r"const D = (\{.*?\});\n", page).group(1))
-          assert len(d["assets"]) >= 30, len(d["assets"])
-          assert all("st" in a for a in d["assets"] if a["sym"] != "^VIX")
-          print("assets", len(d["assets"]), "news", len(d["news"]), "date", d["date"])
-          PY
+          python -m stock_report --no-ai --no-universe
+          python frontend/e2e/fixture.py frontend/public/data
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build website (Next.js)
+        working-directory: frontend
+        env:
+          BASE_PATH: /us-stock-daily
+        run: |
+          npm install --no-audit --no-fund
+          npm run typecheck
+          npm run build
+
+      - name: Browser test (Playwright)
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps chromium
+          mkdir -p ../_serve && cp -r out ../_serve/us-stock-daily
+          (cd ../_serve && python -m http.server 8080 --bind 127.0.0.1 >/dev/null 2>&1 &)
+          sleep 2
+          node e2e/smoke.mjs http://127.0.0.1:8080/us-stock-daily/
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: frontend/shots
+          if-no-files-found: ignore

@@ -14,7 +14,7 @@ def main(argv=None):
     ap.add_argument("--no-news", action="store_true", help="ข้ามการดึงข่าว")
     ap.add_argument("--no-universe", action="store_true", help="วิเคราะห์เฉพาะ watchlist (เร็ว, ช่องค้นหาจะมีแค่รายการหลัก)")
     ap.add_argument("--config", help="ไฟล์ตั้งค่า (ค่าเริ่มต้น config.json)")
-    ap.add_argument("--out", help="เขียน reports/ และ data/ ไปที่โฟลเดอร์นี้แทน (สำหรับทดสอบ)")
+    ap.add_argument("--out", help="เขียน data/ และ site/ ไปที่โฟลเดอร์นี้แทน (สำหรับทดสอบ)")
     a = ap.parse_args(argv)
     settings = load_settings(a.config, out_dir=a.out)
     run(settings, use_ai=not a.no_ai, use_news=not a.no_news, use_universe=not a.no_universe)

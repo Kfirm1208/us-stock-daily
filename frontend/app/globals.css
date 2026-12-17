@@ -156,3 +156,9 @@ ul.reasons li:last-child{border-bottom:0}
   .hide-sm{display:none}
 }
 @media (hover:none){ tbody tr:hover td{background:inherit} }
+
+/* ---------- Next.js additions ---------- */
+.loading{padding:40px var(--pad);color:var(--text-secondary);text-align:center}
+.banner{max-width:1400px;margin:12px auto 0;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text-secondary);font-size:14px}
+.banner a{color:var(--series-1)}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}

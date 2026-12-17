@@ -1,6 +1,5 @@
-"""ขั้นตอนทั้งหมดของรายงานประจำวัน: ราคา -> ตัวชี้วัด -> คะแนน -> ข่าว -> สรุป -> หน้าเว็บ"""
+"""ขั้นตอนทั้งหมดของรายงานประจำวัน: ราคา -> ตัวชี้วัด -> คะแนน -> ข่าว -> สรุป -> ไฟล์ JSON ให้หน้าเว็บ"""
 import datetime as dt
-import json
 
 import pandas as pd
 
@@ -9,7 +8,7 @@ from .config import load_symbols
 from .indicators import compute_metrics
 from .prices import fetch_prices
 from .scoring import score_assets
-from .site import get_chartjs, history_dates, prune_old, render_page, write_pages, write_symbol_files
+from .site import dump, history_dates, prune_old, write_site_data, write_symbol_files
 from .summary import ai_summary, rule_summary
 from .utils import log
 
@@ -43,9 +42,9 @@ def news_payload(news, limit):
 
 def run(settings, use_ai=True, use_news=True, use_universe=True):
     cfg = settings.cfg
-    reports, data = settings.reports, settings.data
-    reports.mkdir(parents=True, exist_ok=True)
+    data, site = settings.data, settings.site
     data.mkdir(parents=True, exist_ok=True)
+    site.mkdir(parents=True, exist_ok=True)
 
     names, types, watch = load_symbols(settings, use_universe)
     prices = fetch_prices(list(names), fallback=set(watch), period=cfg["history_period"])
@@ -57,7 +56,7 @@ def run(settings, use_ai=True, use_news=True, use_universe=True):
     by_sym = {a["sym"]: a for a in everything}
     assets = [by_sym[s] for s in watch if s in by_sym]
     log(f"วิเคราะห์ {len(everything)} ตัว (รายการหลัก {len(assets)} ตัว) ข้อมูลถึงวันที่ {date_str}")
-    universe = write_symbol_files(everything, set(watch), reports / "s")
+    universe = write_symbol_files(everything, set(watch), site / "s")
 
     news, news_errs = news_mod.get_news(cfg) if use_news else ([], [])
     summary_rule = rule_summary(assets, news, everything)
@@ -75,10 +74,9 @@ def run(settings, use_ai=True, use_news=True, use_universe=True):
     # เก็บสรุปรายวัน (ไม่รวมกราฟราคา/ดัชนีค้นหา) ไว้ดูย้อนหลังใน data/
     slim = {k: v for k, v in payload.items() if k not in ("dates", "universe")}
     slim["assets"] = [{k: v for k, v in a.items() if k != "close"} for a in assets]
-    (data / f"{date_str}.json").write_text(json.dumps(slim, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    dump(slim, data / f"{date_str}.json", pretty=True)
 
-    prune_old(reports, data, date_str, cfg["keep_days"])
-    payload["history"] = history_dates(reports, date_str)
-    page = render_page(settings.web, payload, get_chartjs(settings.web / "vendor" / "chart.umd.min.js"))
-    write_pages(reports, date_str, page)
+    prune_old(data, date_str, cfg["keep_days"])
+    payload["history"] = history_dates(data, date_str)
+    write_site_data(site, payload, data)
     return payload

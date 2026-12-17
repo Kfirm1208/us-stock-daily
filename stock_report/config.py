@@ -23,7 +23,7 @@ DEFAULTS = {
     "news_max_items": 250,
     "ai_summary": {"enabled": False, "model": "claude-opus-5-5", "effort": "low", "max_tokens": 8000},
     "keep_days": 90,                  # เก็บรายงานย้อนหลังกี่วัน
-    "paths": {"reports": "reports", "data": "data", "web": "web"},
+    "paths": {"data": "data", "site": "frontend/public/data"},  # data = เก็บใน repo, site = ให้ Next.js (ไม่ commit)
 }
 
 
@@ -43,29 +43,24 @@ class Settings:
         return self.root / self.cfg["paths"][key]
 
     @property
-    def reports(self):
-        return self.path("reports")
-
-    @property
     def data(self):
         return self.path("data")
 
     @property
-    def web(self):
-        return self.root / self.cfg["paths"]["web"]
+    def site(self):
+        return self.path("site")
 
 
 def load_settings(config_path=None, root=ROOT, out_dir=None):
-    """out_dir: เขียน reports/ และ data/ ไปที่โฟลเดอร์อื่น (ใช้ตอนทดสอบ)"""
+    """out_dir: เขียน data/ และ site/ ไปที่โฟลเดอร์อื่น (ใช้ตอนทดสอบ)"""
     config_path = Path(config_path) if config_path else root / "config.json"
     user = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
     cfg = deep_merge(DEFAULTS, user)
     s = Settings(cfg, root)
     if out_dir:
         out = Path(out_dir).resolve()
-        cfg["paths"]["reports"] = str(out / "reports")
         cfg["paths"]["data"] = str(out / "data")
-        cfg["paths"]["web"] = str(root / cfg["paths"]["web"])
+        cfg["paths"]["site"] = str(out / "site")
     return s
 
 

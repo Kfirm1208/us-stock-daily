@@ -1,7 +1,7 @@
 import json
 
-from stock_report.config import ROOT, deep_merge, load_settings, load_symbols
-from stock_report.site import prune_old, render_page, sym_file
+from stock_report.config import deep_merge, load_settings, load_symbols
+from stock_report.site import history_dates, prune_old, sym_file, write_site_data, write_symbol_files
 
 
 def test_deep_merge_keeps_defaults():
@@ -25,20 +25,28 @@ def test_sym_file():
     assert sym_file("BRK-B") == "BRK-B.json"
 
 
-def test_prune_old(tmp_path):
-    r, d = tmp_path / "r", tmp_path / "d"
-    r.mkdir(); d.mkdir()
+def test_prune_old_and_history(tmp_path):
+    d = tmp_path / "d"
+    d.mkdir()
     for day in ("2026-09-17", "2026-09-18", "2026-12-17"):
-        (r / f"report_{day}.html").write_text("x"); (d / f"{day}.json").write_text("{}")
-    (r / "index.html").write_text("x")
-    assert prune_old(r, d, "2026-12-17", 90) == 2
-    assert sorted(p.name for p in r.iterdir()) == ["index.html", "report_2026-09-18.html", "report_2026-12-17.html"]
+        (d / f"{day}.json").write_text("{}")
+    (d / "notes.json").write_text("{}")
+    assert prune_old(d, "2026-12-17", 90) == 1
+    assert history_dates(d, "2026-12-18") == ["2026-12-18", "2026-12-17", "2026-09-18"]
 
 
-def test_render_page_inlines_everything():
-    page = render_page(ROOT / "web", {"date": "2026-12-17", "x": "</script><b>"}, "/*chart*/")
-    for marker in ("/*__CSS__*/", "/*__APP__*/", "/*__CHARTJS__*/", "/*__DATA__*/"):
-        assert marker not in page
-    assert "/*chart*/" in page and "const D = {" in page
-    assert "<\\/script><b>" in page  # ข้อมูลปิดแท็ก script ก่อนเวลาไม่ได้
-    json.loads(page.split("const D = ")[1].split(";\n")[0].replace("<\\/", "</"))
+def test_write_site_data(tmp_path):
+    data, site = tmp_path / "data", tmp_path / "site"
+    data.mkdir()
+    (data / "2026-12-16.json").write_text('{"date": "2026-12-16"}')
+    payload = {"date": "2026-12-17", "history": ["2026-12-17", "2026-12-16"], "x": "ไทย"}
+    write_site_data(site, payload, data)
+    assert json.loads((site / "latest.json").read_text(encoding="utf-8"))["x"] == "ไทย"
+    assert [p.name for p in (site / "days").iterdir()] == ["2026-12-16.json"]
+
+
+def test_write_symbol_files(tmp_path):
+    a = dict(sym="^GSPC", name="S&P 500", type="index", m={"price": 6000.123456, "chg1d": 0.0123456}, st=50.0, lt=60.0)
+    idx = write_symbol_files([a], {"^GSPC"}, tmp_path / "s")
+    assert idx == [["^GSPC", "S&P 500", "index", 6000.1235, 0.01235, 50.0, 60.0, "_GSPC.json", 1]]
+    assert json.loads((tmp_path / "s" / "_GSPC.json").read_text(encoding="utf-8"))["sym"] == "^GSPC"
